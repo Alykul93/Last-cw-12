@@ -41,13 +41,7 @@ const UserSchema = new Schema<UserName, UserModal, UsersMethods>({
         type: String,
         required: true,
     },
-    role:{
-        type: String,
-        required: true,
-        default: 'user',
-        enum: ['admin', 'user', ],
 
-    },
     displayName:{
         type: String,
         required: true,

@@ -4,6 +4,8 @@ import mongoose from "mongoose";
 
 
 import usersRouter from "./routers/users";
+import recipeRouter from "./routers/recipe";
+import commentsRouter from "./routers/comment";
 
 
 const app = express();
@@ -16,6 +18,8 @@ app.use(express.static('public'));
 
 
 app.use('/users', usersRouter);
+app.use('/recipes', recipeRouter);
+app.use('/comments', commentsRouter);
 
 
 const run = async () => {
