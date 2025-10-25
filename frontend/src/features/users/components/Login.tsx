@@ -1,0 +1,112 @@
+
+
+import {type ChangeEvent, type FormEvent, useState} from 'react';
+
+import {Alert, Avatar, Box, Button, Link, Stack, TextField, Typography} from "@mui/material";
+import LockOpenIcon from '@mui/icons-material/LockOpen';
+import {Link as RouterLink, useNavigate} from "react-router-dom";
+
+import {selectLoginError, selectLoginLoading} from "../usersSlice.ts";
+import {googleLogin, LoginUser} from "../usersThunk.ts";
+import {type CredentialResponse, GoogleLogin} from "@react-oauth/google";
+import {useAppDispatch, useAppSelector} from "../../../app/hooks.ts";
+import type {loginMutation} from "../../../types";
+
+const Login = () => {
+    const dispatch = useAppDispatch();
+    const error = useAppSelector(selectLoginError);
+    const loading = useAppSelector(selectLoginLoading)
+    const navigate = useNavigate();
+
+    const [state, setState] = useState<loginMutation>({
+        username: '',
+        password: '',
+
+    });
+
+
+
+    const inputChangeHandler = (e: ChangeEvent<HTMLInputElement>) => {
+        const {name, value} = e.target;
+
+        setState(prevState => ({...prevState, [name]: value}));
+    };
+
+    const submitFormHandler = async (e: FormEvent) => {
+        e.preventDefault();
+
+        try {
+            await dispatch(LoginUser(state)).unwrap();
+            navigate('/');
+        } catch(e) {
+
+        }
+    };
+
+    const googleLoginHandler = async (credentialResponse:CredentialResponse) => {
+        if (credentialResponse.credential) {
+            await dispatch(googleLogin(credentialResponse.credential)).unwrap();
+            navigate('/');
+        }
+
+    }
+
+    return (
+        <Box sx={{marginTop: 8, display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
+            <Avatar sx={{m: 1, bgcolor: 'secondary.main'}}>
+                <LockOpenIcon/>
+            </Avatar>
+            <Typography component="h1" variant="h5">
+                Sign In
+            </Typography>
+            {
+                error && (
+                    <Alert severity="error" sx={{ mt: 3 }}>
+                     {error.error}
+                    </Alert>
+                )
+            }
+            <Box sx={{pt: 2}}>
+                <GoogleLogin onSuccess={googleLoginHandler}
+                />
+            </Box>
+            <Box component="form" noValidate onSubmit={submitFormHandler} sx={{my: 3, maxWidth: '400px', width: '100%'}}>
+                <Stack spacing={2}>
+                    <TextField
+                        required
+                        label="Username"
+                        name="username"
+                        value={state.username}
+                        onChange={inputChangeHandler}
+                        autoComplete="current-username"
+
+                    />
+                    <TextField
+                        type="password"
+                        required
+                        label="Password"
+                        name="password"
+                        value={state.password}
+                        onChange={inputChangeHandler}
+                        autoComplete="current-password"
+
+                    />
+
+
+                    <Button
+                        type="submit"
+                        fullWidth
+                        variant="contained"
+                        sx={{mb: 2}}
+                        loading={loading}
+                    >
+                        Sign Ip
+                    </Button>
+                </Stack>
+            </Box>
+            <Link component={RouterLink} to='/register'>Dont have account? Register</Link>
+        </Box>
+    );
+};
+
+export default Login;
