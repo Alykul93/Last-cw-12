@@ -5,6 +5,8 @@ import {usersReducer} from "../features/users/usersSlice.ts";
 import storage from "redux-persist/lib/storage";
 import {persistReducer, persistStore} from "redux-persist"
 import {FLUSH,PAUSE,PERSIST,PURGE,REGISTER,REHYDRATE} from "redux-persist/es/constants";
+import {recipeReducer} from "../features/recipe/recipeSile.ts";
+import {commentReducer} from "../features/comment/commentSlice.ts";
 
 
 
@@ -16,8 +18,10 @@ const userPersistConfig = {
 };
 
 const rootReducer = combineReducers({
-
+recipe: recipeReducer,
+  comment: commentReducer,
   users:persistReducer(userPersistConfig,usersReducer),
+
 })
 
 export const store = configureStore({

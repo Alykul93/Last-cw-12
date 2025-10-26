@@ -22,7 +22,7 @@ const user = useAppSelector(selectUser);
 
                 <StyledLink to={'/'} style={{textDecoration: 'none', color: 'inherit'}}>
                     <Typography variant="h6" component="div">
-                        Musical Page
+                        Recipe place📕📕📝📝📝
                     </Typography>
                 </StyledLink>
                 <Box>{user ? <UserMenu user={user}/>:<AnonymousMenu/>}

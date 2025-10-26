@@ -1,9 +1,5 @@
-
-
-
-
-import type { User } from "../../../types";
-import { type FC, useState } from "react";
+import type {User} from "../../../types";
+import {type FC, useState} from "react";
 import {
     Box,
     Button,
@@ -11,17 +7,17 @@ import {
     Menu,
     MenuItem,
 } from "@mui/material";
-import { NavLink } from "react-router-dom";
-import type { MouseEvent } from "react";
-import { useAppDispatch } from "../../../app/hooks.ts";
-import { Logout } from "../../../features/users/usersThunk.ts";
-import { API_URL } from "../../../constants.ts";
+import {NavLink} from "react-router-dom";
+import type {MouseEvent} from "react";
+import {useAppDispatch} from "../../../app/hooks.ts";
+import {Logout} from "../../../features/users/usersThunk.ts";
+import {API_URL} from "../../../constants.ts";
 
 interface Props {
     user: User;
 }
 
-const UserMenu: FC<Props> = ({ user }) => {
+const UserMenu: FC<Props> = ({user}) => {
     const dispatch = useAppDispatch();
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
@@ -65,17 +61,16 @@ const UserMenu: FC<Props> = ({ user }) => {
                     <Avatar
                         src={cardImage}
                         alt="avatar"
-                        sx={{ width: 32, height: 32 }}
+                        sx={{width: 32, height: 32}}
                     />
                 )}
             </Box>
 
             <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleClose}>
                 <MenuItem>Profile</MenuItem>
-                <MenuItem component={NavLink} to="/new-artist">Add New Artist</MenuItem>
-                <MenuItem component={NavLink} to="/new-album">Add New Album</MenuItem>
-                <MenuItem component={NavLink} to="/new-track">Add New Track</MenuItem>
-                <MenuItem component={NavLink} to="/trackhistory">Track History</MenuItem>
+                <MenuItem component={NavLink} to="/add-recipe">AddNewRecipe</MenuItem>
+
+
                 <MenuItem onClick={handleLogout}>Logout</MenuItem>
             </Menu>
         </>

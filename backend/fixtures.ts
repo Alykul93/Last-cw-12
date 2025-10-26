@@ -24,7 +24,7 @@ const run = async () => {
         password: "123",
         token: randomUUID(),
         displayName: "NUR",
-        avatar: "fixtures/Kachok.png",
+        avatar: "fixtures/Kachok.jpg",
     });
 
     const asel = await User.create({
@@ -40,7 +40,7 @@ const run = async () => {
         {
             user: nurik._id,
             title: "Кумыз",
-            image: "fixtures/Kymuz.jpg",
+            image: "fixtures/Kymuz.jpeg",
             recipe: "Налей молоко в саба, добавь закваску и оставь бродить",
         },
         {
