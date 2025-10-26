@@ -1,5 +1,3 @@
-
-
 import express from 'express';
 
 import auth from '../middleware/auth';
@@ -7,14 +5,15 @@ import mongoose from 'mongoose';
 import {CommentInfo, RequestWithUser} from "../types";
 import Comment from "../modeles/Comment";
 import Recipe from "../modeles/Recipe";
+
 const commentsRouter = express.Router();
 
 commentsRouter.post('/', auth, async (req, res) => {
 
+    const user = (req as RequestWithUser).users;
+    const commentData: CommentInfo = {
 
-    const commentData:CommentInfo = {
-
-        user: req.body.user,
+        user: user._id,
 
         recipe: req.body.recipe,
 
@@ -23,11 +22,11 @@ commentsRouter.post('/', auth, async (req, res) => {
 
 
     if (!commentData.recipe || commentData.text.trim() === '') {
-        return res.status(400).send({ error: "Recipe ID and comment text are required." });
+        return res.status(400).send({error: "Recipe ID and comment text are required."});
     }
 
     if (!commentData.user) {
-        return res.status(401).send({ error: "Unauthorized access: User not logged in." });
+        return res.status(401).send({error: "Unauthorized access: User not logged in."});
     }
 
     try {
@@ -40,25 +39,38 @@ commentsRouter.post('/', auth, async (req, res) => {
     } catch (error) {
         if (error instanceof mongoose.Error.ValidationError) {
 
-            return res.status(400).send({ error: error.message });
+            return res.status(400).send({error: error.message});
         }
-        res.status(500).send({ error: 'Internal Server Error' });
+        res.status(500).send({error: 'Internal Server Error'});
     }
 });
 
 
+commentsRouter.get('/', async (req, res, next) => {
+    try {
 
-commentsRouter.get('/',  async (req, res) => {
-    const comment = await Comment.find();
-    return res.status(200).send(comment);
-})
-
+        const {recipeId} = req.query;
 
 
+        if (!recipeId) {
+            return res.status(400).send({error: 'Recipe ID is required.'});
+        }
 
 
+        const comments = await Comment.find({recipe: recipeId})
+            .populate("user", "displayName avatar")
+            .sort({createdAt: 1});
 
-commentsRouter.delete('/:id', auth, async (req, res,next ) => {
+        res.send(comments);
+
+    } catch (e) {
+
+        next(e);
+    }
+});
+
+
+commentsRouter.delete('/:id', auth, async (req, res, next) => {
     try {
 
         const user = (req as RequestWithUser).users;
@@ -68,7 +80,7 @@ commentsRouter.delete('/:id', auth, async (req, res,next ) => {
         const comment = await Comment.findById(commentId);
 
         if (!comment) {
-            return res.status(404).send({ error: 'Comment not found' });
+            return res.status(404).send({error: 'Comment not found'});
         }
 
 
@@ -76,7 +88,7 @@ commentsRouter.delete('/:id', auth, async (req, res,next ) => {
 
         if (!recipe) {
 
-            return res.status(404).send({ error: 'Associated Recipe not found' });
+            return res.status(404).send({error: 'Associated Recipe not found'});
         }
 
 
@@ -88,11 +100,11 @@ commentsRouter.delete('/:id', auth, async (req, res,next ) => {
 
         if (isCommentAuthor || isRecipeAuthor) {
 
-            await Comment.deleteOne({ _id: commentId });
+            await Comment.deleteOne({_id: commentId});
 
         } else {
 
-            return res.status(403).send({ error: 'Unauthorized: You do not have permission to delete this comment.' });
+            return res.status(403).send({error: 'Unauthorized: You do not have permission to delete this comment.'});
         }
 
 
@@ -101,16 +113,11 @@ commentsRouter.delete('/:id', auth, async (req, res,next ) => {
     } catch (error) {
 
         if (error instanceof mongoose.Error.CastError) {
-            return res.status(400).send({ error: 'Invalid Comment ID format' });
+            return res.status(400).send({error: 'Invalid Comment ID format'});
         }
         next(error);
     }
 });
-
-
-
-
-
 
 
 export default commentsRouter;

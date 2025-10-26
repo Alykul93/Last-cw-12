@@ -1,7 +1,4 @@
-
-
 import express from 'express';
-
 
 
 import mongoose from 'mongoose';
@@ -17,11 +14,11 @@ recipeRouter.post('/', auth, imagesUpload.single('image'), async (req, res) => {
 
 
     if (!req.file) {
-        return res.status(400).send({ error: "Image file is required." });
+        return res.status(400).send({error: "Image file is required."});
     }
 
 
-    const recipeData:RecipeInfo = {
+    const recipeData: RecipeInfo = {
         user: req.body.user,
 
         title: req.body.title,
@@ -33,9 +30,8 @@ recipeRouter.post('/', auth, imagesUpload.single('image'), async (req, res) => {
 
 
     if (!recipeData.title || recipeData.title.trim() === '' ||
-        !recipeData.recipe || recipeData.recipe.trim() === '')
-    {
-        return res.status(400).send({ error: "Title and recipe instructions cannot be empty." });
+        !recipeData.recipe || recipeData.recipe.trim() === '') {
+        return res.status(400).send({error: "Title and recipe instructions cannot be empty."});
     }
 
     try {
@@ -47,63 +43,46 @@ recipeRouter.post('/', auth, imagesUpload.single('image'), async (req, res) => {
     } catch (error) {
         if (error instanceof mongoose.Error.ValidationError) {
 
-            return res.status(400).send({ error: error.message });
+            return res.status(400).send({error: error.message});
         }
-        res.status(500).send({ error: 'Internal Server Error' });
+        res.status(500).send({error: 'Internal Server Error'});
     }
 });
 
 
-
-
-recipeRouter.get('/', async (req, res,next) => {
+recipeRouter.get('/', async (req, res, next) => {
     const {userId} = req.query;
-try{
-    if (userId){
-        const recipe = await  Recipe.find({user:userId}).populate('user',' displayName');
-        res.status(200).send(recipe);
-    }else {
-  const recipe    =  await Recipe.find();
-  res.status(200).send(recipe);
+    try {
+        if (userId) {
+            const recipe = await Recipe.find({user: userId}).populate('user', ' displayName');
+            res.status(200).send(recipe);
+        } else {
+            const recipe = await Recipe.find().populate('user', ' displayName');
+            res.status(200).send(recipe);
+        }
+
+
+    } catch (error) {
+        next(error);
     }
-
-
-}catch(error){
-    next(error);
-}
 })
-
-
-
-
-
-
-
-
-
-
-
 
 recipeRouter.get('/:id', async (req, res) => {
     try {
         const recipeId = req.params.id;
 
-
         const recipe = await Recipe.findById(recipeId)
 
-            .populate('user','displayName,');
+            .populate('user', 'displayName avatar');
 
         if (!recipe) {
-            return res.status(404).send({ error: 'Recipe not found' });
+            return res.status(404).send({error: 'Recipe not found'});
         }
 
+        const comments = await Comment.find({recipe: recipeId})
 
-        const comments = await Comment.find({ recipe: recipeId })
-
-            .populate('user','displayName avatar text')
-
-            .sort({ createdAt: -1 });
-
+            .populate('user', 'displayName avatar')
+            .sort({createdAt: -1});
 
         res.send({
             recipe,
@@ -112,15 +91,11 @@ recipeRouter.get('/:id', async (req, res) => {
 
     } catch (error) {
         if (error instanceof mongoose.Error.CastError) {
-
-            return res.status(400).send({ error: 'Invalid Recipe ID format' });
+            return res.status(400).send({error: 'Invalid Recipe ID format'});
         }
-        res.status(500).send({ error: 'Internal Server Error' });
+        res.status(500).send({error: 'Internal Server Error'});
     }
 });
-
-
-
 
 recipeRouter.delete('/:id', auth, async (req, res, next) => {
     try {
@@ -131,7 +106,7 @@ recipeRouter.delete('/:id', auth, async (req, res, next) => {
             return res.status(404).send({error: 'No Recipe with this id'});
         }
 
-        if (recipe.user.toString() === user._id.toString() ) {
+        if (recipe.user.toString() === user._id.toString()) {
             await Recipe.deleteOne({_id: req.params.id});
         } else {
             return res.status(403).send({error: 'Unauthorized'});
@@ -142,9 +117,6 @@ recipeRouter.delete('/:id', auth, async (req, res, next) => {
         next(error)
     }
 });
-
-
-
 
 
 export default recipeRouter;
